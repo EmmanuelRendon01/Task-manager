@@ -39,8 +39,7 @@ A project and task management application built with **Spring Boot 3.2** followi
 | Spring Boot | 3.2.0 | Application framework |
 | Spring Security | 6.x | Authentication & Authorization |
 | Spring Data JPA | 3.x | Data persistence |
-| PostgreSQL | 15 | Production database |
-| H2 | 2.x | Development/Test database |
+| PostgreSQL | 15 | Database |
 | JWT (jjwt) | 0.12.3 | Token-based authentication |
 | MapStruct | 1.5.5 | Object mapping |
 | Lombok | 1.18.30 | Boilerplate reduction |
@@ -120,27 +119,18 @@ docker compose down -v
 
 ### Running Locally
 
-For development with H2 in-memory database:
-
 ```bash
 # Build the application
 ./mvnw clean package -DskipTests
 
-# Run with default profile (H2 database)
-./mvnw spring-boot:run
-
-# Or run the JAR directly
-java -jar target/task-manager-0.0.1-SNAPSHOT.jar
-```
-
-For development with PostgreSQL:
-
-```bash
-# Start only PostgreSQL from docker-compose
+# Start PostgreSQL from docker-compose
 docker compose up -d postgres
 
 # Run the application with prod profile
 SPRING_PROFILES_ACTIVE=prod ./mvnw spring-boot:run
+
+# Or run the JAR directly
+java -jar target/task-manager-0.0.1-SNAPSHOT.jar
 ```
 
 ---
@@ -224,8 +214,19 @@ curl -X POST http://localhost:8080/api/auth/login \
 
 | Method | Endpoint | Description | Auth Required |
 |--------|----------|-------------|---------------|
+| GET | `/api/projects/{projectId}/tasks` | List tasks in project | Yes |
 | POST | `/api/projects/{projectId}/tasks` | Create task in project | Yes |
 | PATCH | `/api/tasks/{id}/complete` | Mark task as complete | Yes |
+
+### Notifications
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| GET | `/api/notifications` | Get all notifications | Yes |
+| GET | `/api/notifications/unread` | Get unread notifications | Yes |
+| GET | `/api/notifications/unread/count` | Get unread notifications count | Yes |
+| PATCH | `/api/notifications/{id}/read` | Mark notification as read | Yes |
+| PATCH | `/api/notifications/read-all` | Mark all notifications as read | Yes |
 
 ---
 
@@ -291,15 +292,15 @@ curl -X POST http://localhost:8080/api/auth/login \
 - Easier to evolve domain and persistence independently
 - Clean Architecture principle: frameworks are details
 
-### 7. H2 for Development, PostgreSQL for Production
+### 7. PostgreSQL for All Environments
 
-**Decision**: Use H2 in-memory database for development and PostgreSQL for production.
+**Decision**: Use PostgreSQL as the single database for development and production.
 
 **Rationale**:
-- Fast development cycle with H2 (no setup required)
-- Production-ready PostgreSQL for deployment
+- Consistent behavior across all environments
+- No database-specific issues between development and production
+- Docker Compose provides easy PostgreSQL setup
 - Spring profiles manage environment-specific configurations
-- Docker Compose provides consistent PostgreSQL setup
 
 ### 8. Centralized Exception Handling
 
@@ -319,13 +320,10 @@ curl -X POST http://localhost:8080/api/auth/login \
 
 ```bash
 # Run all tests
-./mvnw test
+mvn test
 
 # Run specific test class
-./mvnw test -Dtest=ActivateProjectServiceTest
-
-# Run with coverage report
-./mvnw test jacoco:report
+mvn test -Dtest=ActivateProjectServiceTest
 ```
 
 ### Test Structure
@@ -351,4 +349,4 @@ curl -X POST http://localhost:8080/api/auth/login \
 
 ## Author
 
-Task Manager Team
+Emmanuel Rendon Goez
